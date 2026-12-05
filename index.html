@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spool Calculation System</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px Arial,Helvetica,sans-serif;background:#e9edf2;color:#1b2733}
+header{background:#1f4e78;color:#fff;padding:9px 14px;font-size:17px;font-weight:700}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;padding:10px 14px;background:#fff;border-bottom:2px solid #1f4e78}
+table{border-collapse:collapse}
+.par td{border:1px solid #8497b0;padding:0}
+.par td:first-child{background:#d9e1f2;font-weight:700;padding:5px 10px}.par td:last-child{padding:5px 10px;background:#f2f2f2}
+.par input{width:90px;border:0;padding:5px;text-align:center;font:700 14px Arial;color:#0000cc;background:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:760px}
+button,select{font:600 12px Arial;padding:7px 11px;border:1px solid #1f4e78;background:#fff;color:#1f4e78;border-radius:3px;cursor:pointer}
+button:hover{background:#d9e1f2}button.p{background:#1f4e78;color:#fff}button.r{border-color:#b00020;color:#b00020}
+#msg{width:100%;font-size:12px;min-height:16px;color:#375623;font-weight:700}#msg.err{color:#b00020}
+.wrap{overflow:auto;padding:10px 14px;max-height:calc(100vh - 175px)}
+#t,
+#t2{background:#fff;font-size:12px}
+#t th,#t td,
+#t2 th,#t2 td{border:1px solid #9aa7b8;height:22px;padding:0 5px;text-align:right;white-space:nowrap}
+#t thead th,
+#t2 thead th{position:sticky;background:#1f4e78;color:#fff;text-align:center;z-index:2}
+#t thead tr:nth-child(1) th,
+#t2 thead tr:nth-child(1) th{top:0}#t thead tr:nth-child(2) th,#t2 thead tr:nth-child(2) th{top:23px;background:#2e75b6}
+#t thead th.b,
+#t2 thead th.b{background:#2e75b6}#t thead tr:nth-child(2) th.b,#t2 thead tr:nth-child(2) th.b{background:#5b9bd5}
+#t th.no,
+#t2 th.no{background:#d9e1f2;color:#1f4e78;position:sticky;left:0;z-index:1;text-align:center;min-width:46px}
+#t thead th.no,
+#t2 thead th.no{z-index:3;background:#1f4e78;color:#fff}
+#t td.c,
+#t2 td.c{background:#f2f2f2;min-width:70px}
+#t td.i,
+#t2 td.i{padding:0;min-width:64px}#t td.i input,#t2 td.i input{width:100%;height:21px;border:0;text-align:right;padding:0 5px;font:13px Arial;color:#0000cc;background:#fff}
+#t td.i input:focus,
+#t2 td.i input:focus{outline:2px solid #2e75b6;outline-offset:-2px}#t td.i input.bad,#t2 td.i input.bad{background:#ffd6d6}
+#t tfoot td,#t tfoot th,
+#t2 tfoot td,#t2 tfoot th{background:#fff2cc;font-weight:700;border-top:2px solid #1f4e78}
+#t tfoot td.l,
+#t2 tfoot td.l{text-align:right;color:#1f4e78}
+.gt td,.gt th{background:#375623!important;color:#fff;font-size:15px;height:30px;border-top:0!important}
+.gt th.no{background:#375623!important;color:#fff!important}.gt td.u{background:#c6efce!important;color:#375623;text-align:left}
+.note{padding:0 14px 14px;font-size:11px;color:#556}
+.dash{display:flex;flex-wrap:wrap;gap:10px;padding:10px 14px 0}
+.dash div{flex:1;min-width:200px;background:#fff;border:1px solid #9aa7b8;border-left:6px solid #1f4e78;padding:6px 10px}
+.dash div.o{border-left-color:#c55a11}.dash div.g{border-left-color:#375623}
+.dash small{color:#556;font-weight:700;text-transform:uppercase;font-size:10px}.dash b{display:block;font-size:19px;margin-top:2px}
+#panel{display:none;margin:10px 14px 0;background:#fff;border:2px solid #1f4e78;max-height:280px;overflow:auto}#panel.open{display:block}
+#panel table{width:100%}#panel th{background:#1f4e78;color:#fff;padding:6px;text-align:left}#panel td{border-bottom:1px solid #dde3ea;padding:5px 6px}
+#panel button{padding:4px 9px}
+.scw{max-height:none!important}
+#sc{background:#fff;font-size:12px;margin:0 0 6px}#sc th,#sc td{border:1px solid #c9a37e;height:22px;padding:0 6px;text-align:right;white-space:nowrap}
+#sc th.stitle{background:#c55a11;color:#fff;font-size:14px;text-align:center;height:28px}
+#sc thead tr:nth-child(2) th{background:#f4b183;color:#3b1d06;text-align:center}
+#sc tbody th{background:#fbe5d6;color:#843c0c;text-align:center;min-width:56px}
+#sc td.i{padding:0;min-width:96px}#sc td.i input{width:100%;height:21px;border:0;text-align:right;padding:0 6px;font:13px Arial;color:#0000cc;background:#fff}
+#sc td.i input:focus{outline:2px solid #c55a11;outline-offset:-2px}#sc td.i input.bad{background:#ffd6d6}
+#sc td.c{background:#fbe5d6;min-width:110px}
+#sc tfoot td{background:#c55a11;color:#fff;font-weight:700;font-size:14px;height:30px}#sc tfoot td.l{color:#fff}
+.gt th.no{background:#375623!important;color:#fff!important}
+.lh{margin:12px 14px 0;padding:7px 14px;background:#1f4e78;color:#fff;font-size:16px;font-weight:700;letter-spacing:1px;border-left:10px solid #2e75b6}
+.lh.l2{background:#2f5597;border-left-color:#8faadc}.lh.sm{background:#375623;border-left-color:#a9d08e}
+.sm{max-height:none!important}
+#sm{background:#fff;font-size:14px;min-width:420px}#sm th,#sm td{border:1px solid #9aa7b8;padding:8px 14px;text-align:right}#sm th{background:#d9e1f2;color:#1f4e78;text-align:left}
+#sm tr.ov th,#sm tr.ov td{background:#375623;color:#fff;font-size:16px}#sm tr.sc th,#sm tr.sc td{background:#c55a11;color:#fff}
+@media print{@page{size:A3 landscape;margin:8mm}body{background:#fff}.top .btns,.note,#panel{display:none}.scw,.lh.l2{break-before:page}.wrap{max-height:none;overflow:visible;padding:0}#t,#t2{font-size:10px}#t td.i input,#t2 td.i input{font-size:10px}header,#t th,#t td,#t tfoot td,#t2 th,#t2 td,#t2 tfoot td,#sm th,#sm td{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body>
+<header>SPOOL CALCULATION SYSTEM</header>
+<div class="top">
+<table class="par"><tr><td>Spool ID</td><td><input id="p0" inputmode="decimal" value="80"></td><td>mm</td></tr>
+<tr><td>Full Spool OD</td><td><input id="p1" inputmode="decimal" value="156"></td><td>mm</td></tr>
+<tr><td>Full Spool Weight</td><td><input id="p2" inputmode="decimal" value="12"></td><td>kgs</td></tr></table>
+<div class="btns">
+<button class="p" id="bSave">Save Data</button><button id="bLoad">Load Saved Data</button>
+<button id="bNew">New Calculation</button><button class="r" id="bClr">Clear Current Entry</button>
+<button id="bBk">Backup (JSON)</button><button id="bRs">Restore (JSON)</button><input type="file" id="fRs" accept=".json,application/json" style="display:none"><button id="bX">Download Excel (.xlsx)</button><button id="bP">Download PDF</button><button id="bPr">Print Spreadsheet</button>
+<div id="msg"></div></div></div>
+<div class="dash"><div><small>Line 1 Total Weight</small><b id="dL1">0.000</b></div><div><small>Line 2 Total Weight</small><b id="dL2">0.000</b></div>
+<div><small>Overall Spool Total (Line 1 + 2)</small><b id="dSpool">0.000</b></div>
+<div class="o"><small>Total Scrap Weight (separate)</small><b id="dScrap">0.000</b></div>
+<div class="g"><small>Entered depth measurements</small><b id="dCount">0</b></div>
+<div class="g"><small>Last saved</small><b id="dLast" style="font-size:14px;padding-top:4px">Never saved</b></div></div>
+<div id="panel"></div>
+<div class="lh">LINE 1</div>
+<div class="wrap"><table id="t"></table></div>
+<div class="lh l2">LINE 2</div>
+<div class="wrap"><table id="t2"></table></div>
+<div class="wrap scw"><table id="sc"></table></div>
+<div class="lh sm">SUMMARY</div>
+<div class="wrap sm"><table id="sm"><tr><th>Line 1 Total Weight (kg)</th><td id="sL1">0.000</td></tr><tr><th>Line 2 Total Weight (kg)</th><td id="sL2">0.000</td></tr><tr class="ov"><th>OVERALL SPOOL TOTAL WEIGHT (Line 1 + Line 2) (kg)</th><td id="sOv">0.000</td></tr><tr class="sc"><th>SCRAP TOTAL WEIGHT (kg) - separate, not included above</th><td id="sSc">0.000</td></tr></table></div>
+<div class="note">Enter only Depth (cm) in the white cells. Actual OD = Full OD − 2×(Depth×10 − 2); Weight = Full Weight × (OD² − ID²) / (Full OD² − ID²). Empty cells are ignored. Line 1 and Line 2 are calculated separately; scrap weight is kept separate and is NOT part of any line or the overall spool total. Current entries are auto-saved in this browser; use Save Data to keep named records.</div>
+<script>
+const S=['1A','1B','2A','2B','3A','3B','4A','4B'],N=16,$=id=>document.getElementById(id),DEF=['80','156','12'];
+const S2=S.slice(0,6),t=$('t'),msg=$('msg'),pin=[0,1,2].map(i=>$('p'+i));
+function build(tb,SS,gid,gl){const n=SS.length,I=[],O=[],Wt=[];
+ let h='<thead><tr><th class="no" rowspan="2">No.</th>'+SS.map((s,i)=>`<th colspan="3" class="${i%2?'b':''}">${s}</th>`).join('')+'</tr><tr>'+SS.map((s,i)=>['Depth (cm)','Actual OD (mm)','Weight (kg)'].map(x=>`<th class="${i%2?'b':''}">${x}</th>`).join('')).join('')+'</tr></thead><tbody>';
+ for(let r=0;r<N;r++){h+=`<tr><th class="no">${r+1}</th>`+SS.map(()=>'<td class="i"><input inputmode="decimal" autocomplete="off"></td><td class="c"></td><td class="c"></td>').join('')+'</tr>'}
+ h+='</tbody><tfoot><tr><th class="no">TOTAL</th>'+SS.map(s=>`<td class="l" colspan="2">${s} Total (kg)</td><td class="tt">0.000</td>`).join('')+`</tr><tr class="gt"><th class="no">TOTAL</th><td colspan="${3*n-2}" style="text-align:right">${gl}</td><td id="${gid}">0.000</td><td class="u">kgs</td></tr></tfoot>`;
+ tb.innerHTML=h;SS.forEach((s,k)=>{I[k]=[];O[k]=[];Wt[k]=[]});
+ [...tb.tBodies[0].rows].forEach((tr,r)=>SS.forEach((s,k)=>{const c=tr.cells;I[k][r]=c[1+3*k].firstChild;O[k][r]=c[2+3*k];Wt[k][r]=c[3+3*k]}));
+ return{I,O,W:Wt,T:[...tb.querySelectorAll('.tt')],G:$(gid)}}
+const L1=build(t,S,'gv','LINE 1 TOTAL OF 8 SECTIONS (SCRAP EXCLUDED)'),L2=build($('t2'),S2,'gv2','LINE 2 TOTAL OF 6 SECTIONS (SCRAP EXCLUDED)');
+let inp=L1.I,od=L1.O,wt=L1.W,tot=L1.T,grand=L1.G,inp2=L2.I,od2=L2.O,wt2=L2.W,tot2=L2.T,grand2=L2.G;
+const SN=16;let scIn=[],scOd=[],scWt=[];
+$('sc').innerHTML='<thead><tr><th class="stitle" colspan="4">SCRAP CALCULATION</th></tr><tr><th>S.No</th><th>Depth (cm)</th><th>Actual OD (mm)</th><th>Weight (kg)</th></tr></thead><tbody>'+Array.from({length:SN},(_,r)=>`<tr><th>${r+1}</th><td class="i"><input inputmode="decimal" autocomplete="off"></td><td class="c"></td><td class="c"></td></tr>`).join('')+'</tbody><tfoot><tr><td class="l" colspan="3">SCRAP TOTAL WEIGHT (kg)</td><td id="scv">0.000</td></tr></tfoot>';
+[...$('sc').tBodies[0].rows].forEach((tr,r)=>{scIn[r]=tr.cells[1].firstChild;scOd[r]=tr.cells[2];scWt[r]=tr.cells[3]});
+const num=v=>{v=String(v).trim().replace(',','.');if(v==='')return null;const n=Number(v);return isFinite(n)&&n>=0&&/^\d*\.?\d*$/.test(v)?n:NaN};
+const say=(m,e)=>{msg.textContent=m;msg.className=e?'err':''};
+// ORIGINAL FORMULAS: OD = $B$2-2*(A*10-2) ; Weight = $B$3*(OD^2-$B$1^2)/($B$2^2-$B$1^2)
+const fOD=(d,P)=>P[1]-2*(d*10-2), fWT=(o,P)=>P[2]*(o*o-P[0]*P[0])/(P[1]*P[1]-P[0]*P[0]);
+function params(){const P=pin.map(p=>num(p.value));pin.forEach((p,i)=>p.style.background=(P[i]===null||isNaN(P[i]))?'#ffd6d6':'#fff');return P}
+function calc(){const P=params();let ok=P.every(x=>x!==null&&!isNaN(x))&&P[1]*P[1]-P[0]*P[0]!==0,bad=0,cnt=0;
+ if(!ok)say('Check the spool parameters: all three must be numbers and Full OD must differ from Spool ID.',1);
+ const one=(inE,odE,wtE)=>{const d=num(inE.value);inE.classList.toggle('bad',isNaN(d));if(isNaN(d))bad++;if(d!==null&&!isNaN(d))cnt++;
+  if(ok&&d!==null&&!isNaN(d)){const o=fOD(d,P),w=fWT(o,P);odE.textContent=o.toFixed(2);wtE.textContent=w.toFixed(3);return w}odE.textContent='';wtE.textContent='';return 0};
+ const sect=(SS,I,O,Wt,T)=>{let g=0;SS.forEach((s,k)=>{let sum=0;for(let r=0;r<N;r++)sum+=one(I[k][r],O[k][r],Wt[k][r]);T[k].textContent=sum.toFixed(3);g+=sum});return g};
+ const g1=sect(S,inp,od,wt,tot),g2=sect(S2,inp2,od2,wt2,tot2);let ss=0;for(let r=0;r<SN;r++)ss+=one(scIn[r],scOd[r],scWt[r]);
+ const f=x=>x.toFixed(3),gt=g1+g2;grand.textContent=f(g1);grand2.textContent=f(g2);$('scv').textContent=f(ss);
+ ['dL1','sL1'].forEach(i=>$(i).textContent=f(g1));['dL2','sL2'].forEach(i=>$(i).textContent=f(g2));['dSpool','sOv'].forEach(i=>$(i).textContent=f(gt));['dScrap','sSc'].forEach(i=>$(i).textContent=f(ss));
+ $('dCount').textContent=cnt+' / '+((S.length+S2.length)*N+SN);
+ if(ok)say(bad?bad+' invalid depth cell(s) ignored (use numbers ≥ 0).':'',bad);
+ return {P,ok}}
+const state=()=>({p:pin.map(p=>p.value),d:S.map((s,k)=>inp[k].map(i=>i.value)),s:scIn.map(i=>i.value),l2:S2.map((s,k)=>inp2[k].map(i=>i.value))});
+const setState=o=>{pin.forEach((p,i)=>p.value=o.p[i]);S.forEach((s,k)=>inp[k].forEach((i,r)=>i.value=(o.d&&o.d[k]||[])[r]||''));S2.forEach((s,k)=>inp2[k].forEach((i,r)=>i.value=(o.l2&&o.l2[k]||[])[r]||''));scIn.forEach((i,r)=>i.value=(o.s&&o.s[r])||'');calc()};
+const store=()=>{try{localStorage.setItem('spoolCurrent',JSON.stringify(state()))}catch(e){say('Browser storage unavailable - auto-save is off. Use Download Excel to keep your data.',1)}};
+document.addEventListener('input',e=>{if(e.target.tagName==='INPUT'){calc();store()}});
+// ---------- shared export data ----------
+const CL=n=>{let s='';n++;while(n){s=String.fromCharCode(65+(n-1)%26)+s;n=Math.floor((n-1)/26)}return s};
+const dl=(blob,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)};
+let curId=null,snap='',bk=false;
+const newId=()=>'rec-'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const results=()=>{const n=c=>c.textContent===''?null:+c.textContent;return{secTot:tot.map(x=>+x.textContent),secTot2:tot2.map(x=>+x.textContent),line1Total:+grand.textContent,line2Total:+grand2.textContent,spoolTotal:(+grand.textContent)+(+grand2.textContent),od2:S2.map((s,k)=>od2[k].map(c=>c.textContent===''?null:+c.textContent)),wt2:S2.map((s,k)=>wt2[k].map(c=>c.textContent===''?null:+c.textContent)),scrapTotal:+$('scv').textContent,od:S.map((s,k)=>od[k].map(n)),wt:S.map((s,k)=>wt[k].map(n)),scOd:scOd.map(n),scWt:scWt.map(n)}};
+function wr(a){try{const j=JSON.stringify(a);localStorage.setItem('spoolSaves',j);return localStorage.getItem('spoolSaves')===j}catch(e){return false}}
+function saves(){try{const raw=localStorage.getItem('spoolSaves');if(!raw)return[];const a=JSON.parse(raw);if(!Array.isArray(a))throw 0;let ch=false;a.forEach((x,i)=>{if(!x.id){x.id='rec-legacy-'+i+'-'+Math.random().toString(36).slice(2,8);ch=true}});if(ch)wr(a);return a}
+ catch(e){if(!bk){bk=true;try{localStorage.setItem('spoolSaves_backup_'+Date.now(),localStorage.getItem('spoolSaves')||'')}catch(_){}}say('Saved records could not be read. A raw backup copy was kept in browser storage.',1);return[]}}
+const when=x=>x.savedAt?new Date(x.savedAt).toLocaleString():(x.date||'');
+const hasData=()=>[...document.querySelectorAll('#t tbody input,#t2 tbody input,#sc tbody input')].some(i=>i.value.trim()!=='');
+const dirty=()=>hasData()&&JSON.stringify(state())!==snap;
+const mark=()=>{snap=JSON.stringify(state());try{localStorage.setItem('spoolSnap',snap)}catch(e){}};
+const setCur=id=>{curId=id;try{localStorage.setItem('spoolCurId',id||'')}catch(e){}};
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function refresh(){const a=saves(),L=a.filter(x=>x.savedAt).sort((x,y)=>y.savedAt.localeCompare(x.savedAt))[0];$('dLast').textContent=L?when(L):(a.length?when(a[a.length-1]):'Never saved');
+ const R=[...a].sort((x,y)=>(y.savedAt||'').localeCompare(x.savedAt||''));
+ $('panel').innerHTML='<table><tr><th>#</th><th>Saved calculation name</th><th>Saved date &amp; time</th><th>Overall spool total (kg)</th><th>Scrap total (kg)</th><th>Actions</th></tr>'+(R.length?R.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(when(x))}</td><td>${x.res?x.res.spoolTotal.toFixed(3):'-'}</td><td>${x.res?x.res.scrapTotal.toFixed(3):'-'}</td><td><button data-a="load" data-i="${esc(x.id)}">Load</button> <button class="r" data-a="del" data-i="${esc(x.id)}">Delete</button></td></tr>`).join(''):'<tr><td colspan="6">No saved calculations yet.</td></tr>')+'</table>'}
+document.addEventListener('keydown',e=>{if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;const L=[...inp,...inp2].find(c=>c.includes(e.target))||(scIn.includes(e.target)?scIn:null);if(!L)return;const r=L.indexOf(e.target),n=L[e.key==='ArrowUp'?r-1:r+1];if(n){n.focus();n.select();e.preventDefault()}});
+$('bSave').onclick=()=>{calc();const a=saves(),cur=curId?a.find(x=>x.id===curId):null;
+ const n=prompt('Name for this calculation:',cur?cur.name:'Calculation '+new Date().toLocaleString());if(n===null)return;
+ let upd=false;if(cur)upd=confirm('You loaded "'+cur.name+'".\nOK = UPDATE that saved record with your edits\nCancel = keep it unchanged and save as a NEW record');
+ const rec={id:upd?cur.id:newId(),name:n.trim()||'Untitled',savedAt:new Date().toISOString(),...state(),res:results()};
+ if(upd)a[a.findIndex(x=>x.id===cur.id)]=rec;else a.push(rec);
+ if(wr(a)){setCur(rec.id);mark();refresh();say((upd?'Updated: ':'Saved: ')+rec.name+' ('+when(rec)+')')}else say('SAVE FAILED: browser storage is full or blocked. Your entries are still on screen - use Download Excel to keep them.',1)};
+$('bLoad').onclick=()=>{refresh();$('panel').classList.toggle('open')};
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=saves(),x=a.find(r=>r.id===b.dataset.i);if(!x)return say('Record not found.',1);
+ if(b.dataset.a==='load'){if(dirty()&&!confirm('Your current entries are NOT saved and will be replaced by "'+x.name+'". Load anyway?'))return;setState(x);setCur(x.id);store();mark();$('panel').classList.remove('open');say('Loaded: '+x.name+'. Edit as needed, then use Save Data.')}
+ else if(b.dataset.a==='del'){if(!confirm('PERMANENTLY delete saved record "'+x.name+'" ('+when(x)+')?\nThis cannot be undone.'))return;if(wr(a.filter(r=>r.id!==x.id))){if(curId===x.id)setCur(null);refresh();say('Deleted saved record: '+x.name)}else say('Could not delete (storage error).',1)}};
+const warn=()=>dirty()?'\n\nWARNING: your current entries have NOT been saved. Use Save Data first if you need them.':'';
+$('bNew').onclick=()=>{if(confirm('Start a new calculation? All depth fields (spool + scrap) are emptied; parameters are kept. Saved records are NOT affected.'+warn())){[...inp,...inp2].forEach(a=>a.forEach(i=>i.value=''));scIn.forEach(i=>i.value='');setCur(null);calc();store();mark();say('New calculation started. Saved records are untouched.')}};
+$('bClr').onclick=()=>{if(confirm('Clear the CURRENT ENTRY? All depth fields (spool + scrap) are emptied and the three parameters return to 80 / 156 / 12.\nSaved records are NOT deleted.'+warn())){setState({p:DEF,d:S.map(()=>[]),l2:S2.map(()=>[]),s:[]});setCur(null);store();mark();say('Current entry cleared. Saved records are untouched.')}};
+$('bBk').onclick=()=>{const a=saves();dl(new Blob([JSON.stringify({app:'spool-calculation',version:3,exportedAt:new Date().toISOString(),current:state(),records:a},null,1)],{type:'application/json'}),'Spool_Backup_'+stamp()+'.json');say('Backup downloaded: '+a.length+' saved record(s) + current entry.')};
+$('bRs').onclick=()=>$('fRs').click();
+$('fRs').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const rd=new FileReader();rd.onerror=()=>say('Could not read the backup file.',1);
+ rd.onload=()=>{try{const j=JSON.parse(rd.result),R=Array.isArray(j)?j:j.records;if(!Array.isArray(R))throw 0;const a=saves(),ids=new Set(a.map(x=>x.id));let add=0,skip=0;
+  R.forEach(x=>{if(!x||!Array.isArray(x.p)||!Array.isArray(x.d))return;const dup=a.find(y=>y.id===x.id&&JSON.stringify([y.p,y.d,y.s,y.l2])===JSON.stringify([x.p,x.d,x.s,x.l2]));if(dup){skip++;return}
+   const r={...x,name:String(x.name||'Restored'),id:(x.id&&!ids.has(x.id))?x.id:newId()};ids.add(r.id);a.push(r);add++});
+  if(add&&!wr(a))return say('RESTORE FAILED: storage full or blocked. Nothing was changed.',1);refresh();say('Restore complete: '+add+' record(s) added, '+skip+' already present. Existing records and current entry were not changed.')}
+  catch(err){say('Invalid backup file - nothing was changed.',1)}};rd.readAsText(f)};
+const stamp=()=>new Date().toISOString().slice(0,16).replace(/[-:T]/g,'');
+// ---------- XLSX (own writer, no libraries) ----------
+const E=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const enc=s=>new TextEncoder().encode(s);
+const crcT=(()=>{const T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}return T})();
+const crc=b=>{let c=~0;for(const x of b)c=crcT[(c^x)&255]^(c>>>8);return ~c>>>0};
+function zip(files){const out=[],cd=[];let off=0;const u16=v=>[v&255,v>>8&255],u32=v=>[v&255,v>>8&255,v>>16&255,v>>>24&255];
+ for(const[n,s]of files){const d=enc(s),nm=enc(n),c=crc(d),hd=[0x50,0x4b,3,4,20,0,0,0,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),0,0];
+  out.push(new Uint8Array(hd),nm,d);cd.push([0x50,0x4b,1,2,20,0,20,0,0,0,0,0,0,0,0x21,0,...u32(c),...u32(d.length),...u32(d.length),...u16(nm.length),0,0,0,0,0,0,0,0,0,0,0,0,...u32(off)],nm);off+=hd.length+nm.length+d.length}
+ let cs=0;cd.forEach(x=>cs+=x.length);const eo=[0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cs),...u32(off),0,0];
+ return new Blob([...out,...cd.map(x=>new Uint8Array(x)),new Uint8Array(eo)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsx(){const{P,ok}=calc();const rows={};const put=(r,c,x)=>(rows[r]=rows[r]||[])[c]=x;
+ const str=(r,c,v,s=0)=>put(r,c,`<c r="${CL(c)}${r}" t="inlineStr" s="${s}"><is><t>${E(v)}</t></is></c>`);
+ const nm=(r,c,v,s=0)=>put(r,c,`<c r="${CL(c)}${r}" s="${s}"><v>${v}</v></c>`);
+ const fm=(r,c,f,v,s)=>put(r,c,v===''?`<c r="${CL(c)}${r}" s="${s}" t="str"><f>${E(f)}</f><v></v></c>`:`<c r="${CL(c)}${r}" s="${s}"><f>${E(f)}</f><v>${v}</v></c>`);
+ const pv=pin.map(p=>num(p.value));['Spool ID','Full Spool OD','Full Spool Weight'].forEach((l,i)=>{str(i+1,0,l,4);if(pv[i]!==null&&!isNaN(pv[i]))nm(i+1,1,pv[i],5);str(i+1,2,i<2?'mm':'kgs')});
+ const line=(SS,I,h)=>{let g=0;const a=h+1,b=h+16,tr=h+17;SS.forEach((s,k)=>{const d=CL(3*k),o=CL(3*k+1),w=CL(3*k+2);str(h,3*k,s+' Depth (cm)',1);str(h,3*k+1,'Actual OD',1);str(h,3*k+2,s+' Weight',1);let sum=0;
+  for(let r=0;r<N;r++){const R=a+r,dv=num(I[k][r].value);if(dv!==null&&!isNaN(dv))nm(R,3*k,dv,2);let ov='',wv='';if(ok&&dv!==null&&!isNaN(dv)){const oo=fOD(dv,P);ov=oo;wv=fWT(oo,P);sum+=wv}
+   fm(R,3*k+1,`IF(ISNUMBER(${d}${R}),$B$2-2*(${d}${R}*10-2),"")`,ov,2);
+   fm(R,3*k+2,`IF(AND(ISNUMBER(${o}${R}),$B$2^2<>$B$1^2),$B$3*(${o}${R}^2-$B$1^2)/($B$2^2-$B$1^2),"")`,wv,6)}
+  fm(tr,3*k+2,`SUM(${w}${a}:${w}${b})`,sum,3);g+=sum});
+  str(tr+1,0,'TOTAL',4);fm(tr+1,1,`SUM(C${tr}:${CL(3*SS.length-1)}${tr})`,g,3);str(tr+1,2,'kgs',4);return g};
+ str(5,0,'LINE 1',1);const g1=line(S,inp,6);str(27,0,'LINE 2',1);const g2=line(S2,inp2,28);
+ str(49,0,'SCRAP CALCULATION (separate - NOT included in Line 1, Line 2 or spool TOTAL)',7);['S.No','Depth (cm)','Actual OD','Scrap Weight'].forEach((h,j)=>str(50,j,h,7));let ss=0;
+ for(let r=0;r<SN;r++){const R=51+r,dv=num(scIn[r].value);nm(R,0,r+1,9);if(dv!==null&&!isNaN(dv))nm(R,1,dv,2);let ov='',wv='';if(ok&&dv!==null&&!isNaN(dv)){const oo=fOD(dv,P);ov=oo;wv=fWT(oo,P);ss+=wv}
+  fm(R,2,`IF(ISNUMBER(B${R}),$B$2-2*(B${R}*10-2),"")`,ov,2);fm(R,3,`IF(AND(ISNUMBER(C${R}),$B$2^2<>$B$1^2),$B$3*(C${R}^2-$B$1^2)/($B$2^2-$B$1^2),"")`,wv,6)}
+ str(67,0,'SCRAP TOTAL',4);fm(67,3,'SUM(D51:D66)',ss,8);str(67,4,'kgs',4);
+ str(70,0,'SUMMARY (kg)',1);str(71,0,'Line 1 Total Weight',4);fm(71,3,'B24',g1,3);str(72,0,'Line 2 Total Weight',4);fm(72,3,'B46',g2,3);
+ str(73,0,'OVERALL SPOOL TOTAL (Line 1 + Line 2)',4);fm(73,3,'D71+D72',g1+g2,3);str(74,0,'SCRAP TOTAL (separate, not included above)',4);fm(74,3,'D67',ss,8);
+ const sd=Object.keys(rows).map(Number).sort((a,b)=>a-b).map(r=>`<row r="${r}">${rows[r].filter(Boolean).join('')}</row>`).join('');
+ const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',ns='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const bd='<border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/><diagonal/></border>';
+ const xf=(n,f,fl,b)=>`<xf numFmtId="${n}" fontId="${f}" fillId="${fl}" borderId="${b}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1"/>`;
+ const styles=X+`<styleSheet ${ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="0.000"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Arial"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Arial"/></font><font><b/><sz val="11"/><name val="Arial"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F4E78"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF2F2F2"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFC55A11"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFCE4D6"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>${bd}</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10">${xf(0,0,0,0)}${xf(0,1,2,1)}${xf(2,0,0,1)}${xf(164,2,3,1)}${xf(0,2,0,0)}${xf(0,2,0,1)}${xf(164,0,4,1)}${xf(0,1,5,1)}${xf(164,2,6,1)}${xf(0,0,0,1)}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+ const sheet=X+`<worksheet ${ns}><sheetViews><sheetView workbookViewId="0"><pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="24" width="14" customWidth="1"/></cols><sheetData>${sd}</sheetData><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>`;
+ dl(zip([['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+  ['_rels/.rels',X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+  ['xl/workbook.xml',X+`<workbook ${ns} xmlns:r="${rel}"><sheets><sheet name="WIP Stringer" sheetId="1" r:id="rId1"/></sheets><calcPr fullCalcOnLoad="1"/></workbook>`],
+  ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+  ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]]),'Spool_Calculation_'+stamp()+'.xlsx');say('Excel file downloaded (with live formulas).')}
+// ---------- PDF (own writer, no libraries) ----------
+function pdf(){const{P,ok}=calc(),W=842,H=595,x0=18,nw=24,cw=(W-2*x0-nw)/24;let c='';const pages=[];
+ const A=s=>String(s).replace(/[^\x20-\x7e]/g,'').replace(/[\\()]/g,'\\$&');
+ const T=(x,y,s,sz,b,al,w,wh)=>{s=A(s);const tw=s.length*sz*.556;const px=al==='r'?x+w-2-tw:al==='c'?x+(w-tw)/2:x;c+=(wh?'1 g ':'')+`BT /F${b?2:1} ${sz} Tf ${px.toFixed(1)} ${(H-y).toFixed(1)} Td (${s}) Tj ET `+(wh?'0 g':'')+'\n'};
+ const R=(x,y,w,h,f)=>{if(f)c+=`${f} rg ${x.toFixed(1)} ${(H-y-h).toFixed(1)} ${w.toFixed(1)} ${h} re f 0 g\n`;c+=`0.4 G 0.4 w ${x.toFixed(1)} ${(H-y-h).toFixed(1)} ${w.toFixed(1)} ${h} re S\n`};
+ const head=t=>{T(x0,24,t,13,1,'l');T(x0,38,`Spool ID: ${pin[0].value} mm   |   Full Spool OD: ${pin[1].value} mm   |   Full Spool Weight: ${pin[2].value} kg   |   ${new Date().toLocaleString()}`,8,0,'l')};
+ const lineP=(title,SS,I,TT,gEl,gl)=>{head(title);let y=46,rh=14;const hdr=['Depth (cm)','Actual OD','Wt (kg)'];
+  R(x0,y,nw,rh*2,'0.12 0.31 0.47');T(x0,y+10,'No.',6,1,'c',nw,1);
+  SS.forEach((s,k)=>{const x=x0+nw+k*3*cw;R(x,y,3*cw,rh,k%2?'0.18 0.46 0.71':'0.12 0.31 0.47');T(x,y+10,s,8,1,'c',3*cw,1);hdr.forEach((h,j)=>{R(x+j*cw,y+rh,cw,rh,'0.85 0.88 0.95');T(x+j*cw,y+rh+10,h,5.5,1,'c',cw)})});y+=2*rh;
+  for(let r=0;r<N;r++){R(x0,y,nw,rh,'0.85 0.88 0.95');T(x0,y+10,String(r+1),6.5,0,'c',nw);
+   SS.forEach((s,k)=>{const x=x0+nw+k*3*cw,v=I[k][r].value.trim(),d=num(v);R(x,y,cw,rh);R(x+cw,y,cw,rh,'0.95 0.95 0.95');R(x+2*cw,y,cw,rh,'0.95 0.95 0.95');
+    if(d!==null&&!isNaN(d)){T(x,y+10,v,6.5,0,'r',cw);if(ok){const o=fOD(d,P);T(x+cw,y+10,o.toFixed(2),6.5,0,'r',cw);T(x+2*cw,y+10,fWT(o,P).toFixed(3),6.5,0,'r',cw)}}});y+=rh}
+  R(x0,y,nw,rh+2,'1 0.95 0.8');
+  SS.forEach((s,k)=>{const x=x0+nw+k*3*cw;R(x,y,2*cw,rh+2,'1 0.95 0.8');R(x+2*cw,y,cw,rh+2,'1 0.95 0.8');T(x,y+11,s+' Total (kg)',6.5,1,'r',2*cw);T(x+2*cw,y+11,TT[k].textContent,6.5,1,'r',cw)});
+  y+=rh+8;R(x0,y,330,20,'0.22 0.34 0.15');T(x0+6,y+14,gl+': '+gEl.textContent+' kgs',11,1,'l',0,1);pages.push(c);c=''};
+ lineP('SPOOL CALCULATION - LINE 1',S,inp,tot,grand,'LINE 1 TOTAL (8 sections)');
+ lineP('SPOOL CALCULATION - LINE 2',S2,inp2,tot2,grand2,'LINE 2 TOTAL (6 sections)');
+ head('SCRAP CALCULATION (separate from spool weight) AND SUMMARY');
+ {const cws=[50,90,90,90],xs=[0,1,2,3].map(j=>x0+cws.slice(0,j).reduce((a,b)=>a+b,0)),rh2=17;let y2=50;
+ ['S.No','Depth (cm)','Actual OD (mm)','Weight (kg)'].forEach((h,j)=>{R(xs[j],y2,cws[j],rh2,'0.77 0.35 0.07');T(xs[j],y2+12,h,8,1,'c',cws[j],1)});y2+=rh2;
+ for(let r=0;r<SN;r++){const v=scIn[r].value.trim(),d=num(v);for(let j=0;j<4;j++)R(xs[j],y2,cws[j],rh2,j?(j>1?'0.98 0.9 0.84':'1 1 1'):'0.98 0.9 0.84');T(xs[0],y2+12,String(r+1),8,0,'c',cws[0]);
+  if(d!==null&&!isNaN(d)){T(xs[1],y2+12,v,8,0,'r',cws[1]);if(ok){const o=fOD(d,P);T(xs[2],y2+12,o.toFixed(2),8,0,'r',cws[2]);T(xs[3],y2+12,fWT(o,P).toFixed(3),8,0,'r',cws[3])}}y2+=rh2}
+ R(xs[0],y2,cws[0]+cws[1]+cws[2],rh2+3,'0.77 0.35 0.07');R(xs[3],y2,cws[3],rh2+3,'0.77 0.35 0.07');T(xs[0],y2+13,'SCRAP TOTAL WEIGHT (kg)',9,1,'r',cws[0]+cws[1]+cws[2],1);T(xs[3],y2+13,$('scv').textContent,9,1,'r',cws[3],1);
+ const sx=500,sw=[250,90];let ys=50;T(sx,ys-4,'SUMMARY (kg)',11,1,'l');
+ [['Line 1 Total Weight',grand.textContent],['Line 2 Total Weight',grand2.textContent],['OVERALL SPOOL TOTAL (Line 1 + Line 2)',$('sOv').textContent],['SCRAP TOTAL (separate, not included)',$('scv').textContent]].forEach(([l,v],i)=>{const f=i==2?'0.22 0.34 0.15':i==3?'0.77 0.35 0.07':'0.85 0.88 0.95',w=i>1?1:0;R(sx,ys,sw[0],20,f);R(sx+sw[0],ys,sw[1],20,f);T(sx+4,ys+14,l,8.5,1,'l',0,w);T(sx+sw[0],ys+14,v,10,1,'r',sw[1],w);ys+=20})}
+ pages.push(c);
+ const pg=(n)=>`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Contents ${n} 0 R/Resources<</Font<</F1 9 0 R/F2 10 0 R>>>>>>`,st=x=>`<</Length ${x.length}>>\nstream\n${x}endstream`;
+ const objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R 4 0 R 5 0 R]/Count 3>>',pg(6),pg(7),pg(8),...pages.map(st),'<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>','<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold>>'];
+ let o='%PDF-1.4\n';const off=[];objs.forEach((b,i)=>{off.push(o.length);o+=`${i+1} 0 obj\n${b}\nendobj\n`});const xr=o.length;
+ o+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+ dl(new Blob([enc(o)],{type:'application/pdf'}),'Spool_Calculation_'+stamp()+'.pdf');say('PDF downloaded.')}
+$('bX').onclick=xlsx;$('bP').onclick=pdf;$('bPr').onclick=()=>window.print();
+// ---------- init ----------
+try{const c=localStorage.getItem('spoolCurrent');if(c)setState(JSON.parse(c));else calc()}catch(e){calc()}
+try{snap=localStorage.getItem('spoolSnap')||'';curId=localStorage.getItem('spoolCurId')||null}catch(e){}
+refresh();
+</script></body></html>
